@@ -1,10 +1,14 @@
 import { CampaignCharacter } from "@/models/relations/campaign_character";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
+import { Color } from "@/models/color";
 
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
+import { BackButton } from "@/components/back_button";
+import { ItemView } from "@/components/item_view";
+import { ChessKnight } from "lucide-react";
 
 export default async function CampaignCharacterListPage({
   params,
@@ -19,28 +23,33 @@ export default async function CampaignCharacterListPage({
     redirect("/login");
   }
 
-  const character: CampaignCharacter[] = await Get(
-    "/campanhas/" + id + "/personagens",
+  const campaignCharacterList: CampaignCharacter[] = await Get(
+    `/campanhas/${id}/personagens`,
     token,
   );
 
   return (
     <MyMenu>
-      <MyButton action={"/campaigns/" + id} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action={`/campaigns/${id}`} />
 
-      <MyButton
-        action={"/campaigns/" + id + "/characters/create"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
+      <TextButton
+        action={`/campaigns/${id}/characters/add_character`}
+        color={Color.ACTION}
       >
         Adicionar Personagem
-      </MyButton>
+      </TextButton>
 
-      {character.map((value) => (
-        <MyButton key={value.id} action={"/campaigns/" + value.id}>
-          <div>{value.personagem.nome}</div>
-        </MyButton>
+      {campaignCharacterList.map((campaignCharacter) => (
+        <TextButton
+          key={campaignCharacter.id}
+          action={`/campaigns/${campaignCharacter.id}`}
+        >
+          <ItemView
+            title={campaignCharacter.personagem.nome}
+            subtitle={campaignCharacter.personagem.criador.nome}
+            icon={<ChessKnight color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

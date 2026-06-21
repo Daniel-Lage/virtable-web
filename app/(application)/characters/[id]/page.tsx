@@ -1,12 +1,14 @@
-import { MyButton } from "@/components/my_button";
 import { MyMenu } from "@/components/my_menu";
-import { Character } from "@/models/items/character";
-import { FieldValue } from "@/models/items/field_value";
-import { Delete } from "@/server/delete";
+import { FieldValue } from "@/models/relations/field_value";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
 
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
+import { ItemView } from "@/components/item_view";
+import { TipoValor } from "@/models/tipo_valor";
+import { Hash, PencilLine } from "lucide-react";
+import { Color } from "@/models/color";
 
 export default async function CharacterPage({
   params,
@@ -22,20 +24,27 @@ export default async function CharacterPage({
   }
 
   const fieldValues: FieldValue[] = await Get(
-    "/personagens/" + id + "/valores-campo",
+    `/personagens/${id}/valores-campo`,
     token,
   );
 
   return (
     <MyMenu>
-      <MyButton action={"/characters"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action="/characters" />
 
-      {fieldValues.map((value) => (
-        <div key={value.id}>
-          {value.campoFicha.nome}: {value.valor}
-        </div>
+      {fieldValues.map((fieldValue) => (
+        <ItemView
+          key={fieldValue.id}
+          title={fieldValue.valor}
+          subtitle={fieldValue.campoFicha.nome}
+          icon={
+            fieldValue.campoFicha.tipoValor === TipoValor.INT ? (
+              <Hash color={Color.PRIMARY} size={30} />
+            ) : (
+              <PencilLine color={Color.PRIMARY} size={30} />
+            )
+          }
+        />
       ))}
     </MyMenu>
   );

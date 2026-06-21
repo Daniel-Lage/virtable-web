@@ -1,13 +1,12 @@
-import { MyButton } from "@/components/my_button";
-import { MyMenu } from "@/components/my_menu";
-import { Campaign } from "@/models/items/campaign";
 import { System } from "@/models/items/system";
 import { Delete } from "@/server/delete";
 import { Get } from "@/server/get";
-import { PencilLine, X } from "lucide-react";
+import { Earth } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ReactNode } from "react";
+import { Header } from "@/components/header";
+import { Color } from "@/models/color";
 
 export default async function CampaignLayout({
   children,
@@ -24,30 +23,24 @@ export default async function CampaignLayout({
     redirect("/login");
   }
 
-  const system: System = await Get("/sistemas-rpg/" + id, token);
+  const system: System = await Get(`/sistemas-rpg/${id}`, token);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="w-screen flex justify-center font-black py-2 text-xl h-16 items-center gap-2">
-        {system.nome}
-        <MyButton action={"/systems/" + id + "/update"}>
-          <PencilLine />
-        </MyButton>
-        <MyButton
-          action={async () => {
-            "use server";
+    <>
+      <Header
+        title={system.nome}
+        icon={<Earth color={Color.PRIMARY} size={30} />}
+        updateAction={`/systems/${id}/update`}
+        deleteAction={async () => {
+          "use server";
 
-            await Delete("/systems/" + id, token);
+          await Delete(`/systems/${id}`, token);
 
-            redirect("/systems");
-          }}
-          className="border-red-500 text-red-500 hover:bg-red-950"
-        >
-          <X />
-        </MyButton>
-      </div>
+          redirect("/systems");
+        }}
+      />
 
       {children}
-    </div>
+    </>
   );
 }

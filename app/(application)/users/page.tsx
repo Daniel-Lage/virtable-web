@@ -1,9 +1,12 @@
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
 import { MyMenu } from "@/components/my_menu";
+import { ItemView } from "@/components/item_view";
+import { UserRound } from "lucide-react";
 import { User } from "@/models/items/user";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Color } from "@/models/color";
 
 export default async function UserListPage() {
   const cookieStore = await cookies();
@@ -13,18 +16,18 @@ export default async function UserListPage() {
     redirect("/login");
   }
 
-  const user: User[] = await Get("/usuarios", token);
+  const userList: User[] = await Get("/usuarios", token);
 
   return (
     <MyMenu>
-      <MyButton action={"/home"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
-      {user.map((value) => (
-        <div key={value.id}>
-          <div>{value.nome}</div>
-          <div>{value.email}</div>
-        </div>
+      {userList.map((user) => (
+        <TextButton key={user.id} action={`/users/${user.id}`}>
+          <ItemView
+            title={user.nome}
+            subtitle={user.email}
+            icon={<UserRound color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

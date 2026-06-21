@@ -1,13 +1,12 @@
-import { MyButton } from "@/components/my_button";
-import { MyMenu } from "@/components/my_menu";
-import { Campaign } from "@/models/items/campaign";
 import { Character } from "@/models/items/character";
 import { Delete } from "@/server/delete";
 import { Get } from "@/server/get";
-import { PencilLine, X } from "lucide-react";
+import { ChessKnight } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ReactNode } from "react";
+import { Header } from "@/components/header";
+import { Color } from "@/models/color";
 
 export default async function CharacterLayout({
   children,
@@ -24,30 +23,25 @@ export default async function CharacterLayout({
     redirect("/login");
   }
 
-  const character: Character = await Get("/personagens/" + id, token);
+  const character: Character = await Get(`/personagens/${id}`, token);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="w-screen flex justify-center font-black py-2 text-xl h-16 items-center gap-2">
-        {character.nome}
-        <MyButton action={"/characters/" + id + "/update"}>
-          <PencilLine />
-        </MyButton>
-        <MyButton
-          action={async () => {
-            "use server";
+    <>
+      <Header
+        title={character.nome}
+        subtitle={character.criador.nome}
+        icon={<ChessKnight color={Color.PRIMARY} size={30} />}
+        updateAction={`/characters/${id}/update`}
+        deleteAction={async () => {
+          "use server";
 
-            await Delete("/personagens/" + id, token);
+          await Delete(`/personagens/${id}`, token);
 
-            redirect("/characters");
-          }}
-          className="border-red-500 text-red-500 hover:bg-red-950"
-        >
-          <X />
-        </MyButton>
-      </div>
+          redirect("/characters");
+        }}
+      />
 
       {children}
-    </div>
+    </>
   );
 }

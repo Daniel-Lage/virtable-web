@@ -1,10 +1,10 @@
-import { MyButton } from "@/components/my_button";
 import { MyForm } from "@/components/my_form";
 import { MyMenu } from "@/components/my_menu";
-import { SheetField } from "@/models/items/sheet_field";
+import { AddSheetField } from "@/models/items/sheet_field";
 import { Post } from "@/server/post";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
 
 export default async function AddSheetFieldPage({
   params,
@@ -19,44 +19,23 @@ export default async function AddSheetFieldPage({
     redirect("/login");
   }
 
-  const enumFields = SheetField.fields
-    .filter(([_, type]) => type.startsWith("enum:"))
-    .map(
-      ([name, type]) =>
-        [name, SheetField.enums.get(type.substring("enum:".length))] as [
-          string,
-          string[],
-        ],
-    );
-  const enumMap = new Map(enumFields);
-
   return (
     <MyMenu>
-      <MyButton
-        action={"/systems/" + id + "/sheet"}
-        className="absolute top-20 left-4"
-      >
-        Voltar
-      </MyButton>
+      <BackButton action={`/systems/${id}/sheet`} />
 
       <MyForm
         title="Adicionar Campo"
-        action={async (formData) => {
+        action={async (payload) => {
           "use server";
-
-          const payload = SheetField.getPayload();
-
-          payload.sistemaRPG.id = parseInt(id);
-          formData.forEach((value, key) => {
-            Object.defineProperty(payload, key, { value });
-          });
 
           await Post("/campos-ficha", JSON.stringify(payload), token);
 
-          redirect("/systems/" + id + "/sheet");
+          redirect(`/systems/${id}/sheet`);
         }}
-        fields={SheetField.fields}
-        enumMap={enumMap}
+        plan={await new AddSheetField({
+          token,
+          except: new Map([["sistemaRPG", { id }]]),
+        }).build()}
       />
     </MyMenu>
   );

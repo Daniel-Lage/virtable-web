@@ -1,9 +1,11 @@
-import { Field } from "../field";
 import { Campaign } from "../items/campaign";
 import { User } from "../items/user";
+import { FormPlan } from "../form_plan";
+import { FormPlanBuilder } from "../form_plan_builder";
 
 export class CampaignUser {
   id: number;
+
   campanha: Campaign;
   usuario: User;
 
@@ -12,13 +14,21 @@ export class CampaignUser {
     this.campanha = campanha;
     this.usuario = usuario;
   }
+}
 
-  static fields: Field[] = [["usuario", "select:/usuarios"]];
+export class AddMember extends FormPlanBuilder {
+  async build(): Promise<FormPlan> {
+    await this.makeSelectField("campanha", "/campanhas");
 
-  static getPayload() {
+    await this.makeSelectField("usuario", "/usuarios");
+
     return {
-      campanha: { id: 0 },
-      usuario: { id: 0 },
+      payload: {
+        campanha: this.except.get("campanha"),
+        usuario: this.except.get("usuario"),
+      },
+      inputFields: new Map(),
+      selectFields: this.selectFields,
     };
   }
 }

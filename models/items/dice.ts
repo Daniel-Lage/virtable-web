@@ -1,27 +1,39 @@
-import { Field } from "../field";
 import { Item } from "../item";
+import { FormPlan } from "../form_plan";
+import { FormPlanBuilder } from "../form_plan_builder";
+import { System } from "./system";
 
 export class Dice implements Item {
   id: number;
   nome: string;
-  limit: number;
+  limite: number;
 
-  constructor(id: number, nome: string, limit: number) {
+  sistemaRPG: System;
+
+  constructor(id: number, nome: string, limite: number, sistemaRPG: System) {
     this.id = id;
     this.nome = nome;
-    this.limit = limit;
+    this.limite = limite;
+
+    this.sistemaRPG = sistemaRPG;
   }
+}
 
-  static fields: Field[] = [
-    ["nome", "text"],
-    ["limit", "number"],
-  ];
+export class CreateDice extends FormPlanBuilder {
+  async build(): Promise<FormPlan> {
+    await this.makeSelectField("sistemaRPG", "/sistemas-rpg");
 
-  static getPayload() {
     return {
-      sistemaRPG: { id: 0 },
-      nome: "",
-      limit: 0,
+      payload: {
+        sistemaRPG: this.except.get("sistemaRPG"),
+        nome: null,
+        limite: null,
+      },
+      inputFields: new Map([
+        ["nome", { type: "text", placeholder: "Nome" }],
+        ["limite", { type: "number", placeholder: "Limite" }],
+      ]),
+      selectFields: this.selectFields,
     };
   }
 }

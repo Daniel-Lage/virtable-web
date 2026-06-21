@@ -1,7 +1,6 @@
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
 import { MyMenu } from "@/components/my_menu";
-import { User } from "@/models/items/user";
-import { Get } from "@/server/get";
+import { Color } from "@/models/color";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -13,15 +12,27 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const user: User = await Get("/eu", token);
-
   return (
-    <MyMenu>
-      <MyButton action={"/home"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
-      <div>{user.nome}</div>
-      <div>{user.email}</div>
-    </MyMenu>
+    <>
+      <MyMenu>
+        <TextButton action="/profile/campaigns">
+          Campanhas Participadas
+        </TextButton>
+        <TextButton action="/profile/my_campaigns">
+          Campanhas Mestradas
+        </TextButton>
+        <TextButton
+          action={async () => {
+            "use server";
+            const cookieStore = await cookies();
+            cookieStore.delete("token");
+            redirect("/login");
+          }}
+          color={Color.WARNING}
+        >
+          Sair da Conta
+        </TextButton>
+      </MyMenu>
+    </>
   );
 }

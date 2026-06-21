@@ -1,9 +1,12 @@
 import { Campaign } from "@/models/items/campaign";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
+import { Color } from "@/models/color";
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
+import { ItemView } from "@/components/item_view";
+import { Map } from "lucide-react";
 
 export default async function CampaignListPage() {
   const cookieStore = await cookies();
@@ -17,21 +20,18 @@ export default async function CampaignListPage() {
 
   return (
     <MyMenu>
-      <MyButton action={"/home"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <TextButton action="/campaigns/create" color={Color.ACTION}>
+        Criar Campanha
+      </TextButton>
 
-      <MyButton
-        action={"/campaigns/create"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
-      >
-        Criar
-      </MyButton>
-
-      {campaignList.map((value) => (
-        <MyButton key={value.id} action={"/campaigns/" + value.id}>
-          <div>{value.nome}</div>
-        </MyButton>
+      {campaignList.map((campaign) => (
+        <TextButton key={campaign.id} action={`/campaigns/${campaign.id}`}>
+          <ItemView
+            title={campaign.nome}
+            subtitle={campaign.sistemaRPG.nome}
+            icon={<Map color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

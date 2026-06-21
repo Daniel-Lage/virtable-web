@@ -1,4 +1,7 @@
 import { env } from "@/config/env";
+import { ApiAuthError } from "@/models/api_auth_error";
+import { ApiFieldError } from "@/models/api_field_error";
+import { ApiRuntimeError } from "@/models/api_runtime_error";
 
 export async function Delete(endpoint: string, token?: string) {
   const response = await fetch(env.API_BASE_URL + endpoint, {
@@ -14,5 +17,15 @@ export async function Delete(endpoint: string, token?: string) {
     return result;
   }
 
-  console.error(result);
+  if (response.status === 401) {
+    throw new ApiAuthError(result.error);
+  }
+
+  if (response.status === 400) {
+    throw new ApiFieldError(result.error, result.fields);
+  }
+
+  if (response.status === 500 || response.status === 405) {
+    throw new ApiRuntimeError(result.error, result.message);
+  }
 }

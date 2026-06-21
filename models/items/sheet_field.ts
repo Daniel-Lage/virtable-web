@@ -1,12 +1,15 @@
-import { Field } from "../field";
+import { InputField } from "../input_field";
 import { Item } from "../item";
 import { TipoCampo, TipoCampoValues } from "../tipo_campo";
-import { TipoValor, TipoValorValues } from "../tipo_valor";
+import { TipoValor, TipoValorValues, toType } from "../tipo_valor";
 import { System } from "./system";
+import { FormPlan } from "../form_plan";
+import { FormPlanBuilder } from "../form_plan_builder";
 
 export class SheetField implements Item {
   id: number;
   nome: string;
+
   sistemaRPG: System;
   tipoCampo: TipoCampo;
   tipoValor: TipoValor;
@@ -25,40 +28,38 @@ export class SheetField implements Item {
     this.tipoValor = tipoValor;
   }
 
-  static toField(sheetField: SheetField) {
-    switch (sheetField.tipoValor) {
-      case TipoValor.INT: {
-        return [
-          sheetField.nome,
-          sheetField.tipoCampo === TipoCampo.SET ? "set:number" : "number",
-        ] as Field;
-      }
-      case TipoValor.STR: {
-        return [
-          sheetField.nome,
-          sheetField.tipoCampo === TipoCampo.SET ? "set:text" : "text",
-        ] as Field;
-      }
-    }
+  static toPayload(sheetField: SheetField) {
+    return [[String(sheetField.id), null]];
   }
 
-  static fields: Field[] = [
-    ["tipoCampo", "enum:TipoCampo"],
-    ["tipoValor", "enum:TipoValor"],
-    ["nome", "text"],
-  ];
-
-  static enums = new Map([
-    ["TipoValor", TipoValorValues as string[]],
-    ["TipoCampo", TipoCampoValues as string[]],
-  ]);
-
-  static getPayload() {
+  static toInputField(sheetField: SheetField): InputField {
     return {
-      sistemaRPG: { id: 0 },
-      tipoCampo: "",
-      tipoValor: "",
-      nome: "",
+      type: toType(sheetField.tipoValor),
+      placeholder: sheetField.nome,
+      isSet: sheetField.tipoCampo === TipoCampo.SET,
+      sheetFieldId: sheetField.id,
+    };
+  }
+}
+
+export class AddSheetField extends FormPlanBuilder {
+  async build(): Promise<FormPlan> {
+    await this.makeSelectField("sistemaRPG", "/sistemas-rpg");
+
+    this.selectFields.set("tipoCampo", TipoCampoValues);
+    this.selectFields.set("tipoValor", TipoValorValues);
+
+    return {
+      payload: {
+        sistemaRPG: this.except.get("sistemaRPG"),
+        tipoCampo: null,
+        tipoValor: null,
+        nome: null,
+      },
+      inputFields: new Map([
+        ["nome", { type: "text", placeholder: "Nome do campo" }],
+      ]),
+      selectFields: this.selectFields,
     };
   }
 }

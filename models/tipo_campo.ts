@@ -1,6 +1,6 @@
 export enum TipoCampo {
-  SET = "SET",
   ONE = "ONE",
+  SET = "SET",
 }
 
 export const TipoCampoValues = Object.values(TipoCampo);

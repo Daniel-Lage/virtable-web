@@ -1,10 +1,10 @@
-import { MyButton } from "@/components/my_button";
 import { MyForm } from "@/components/my_form";
 import { MyMenu } from "@/components/my_menu";
-import { System } from "@/models/items/system";
+import { CreateSystem, System } from "@/models/items/system";
 import { Post } from "@/server/post";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
 
 export default async function CreateSystemPage() {
   const cookieStore = await cookies();
@@ -16,20 +16,12 @@ export default async function CreateSystemPage() {
 
   return (
     <MyMenu>
-      <MyButton action={"/systems"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action="/systems" />
 
       <MyForm
-        title="Criar"
-        action={async (formData) => {
+        title="Criar Sistema RPG"
+        action={async (payload) => {
           "use server";
-
-          const payload = System.getPayload();
-
-          formData.forEach((value, key) =>
-            Object.defineProperty(payload, key, { value }),
-          );
 
           const system: System = await Post(
             "/sistemas-rpg",
@@ -37,9 +29,9 @@ export default async function CreateSystemPage() {
             token,
           );
 
-          redirect("/systems/" + system.id);
+          redirect(`/systems/${system.id}`);
         }}
-        fields={System.fields}
+        plan={await new CreateSystem().build()}
       />
     </MyMenu>
   );

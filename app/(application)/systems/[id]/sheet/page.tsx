@@ -1,11 +1,14 @@
-import { Character } from "@/models/items/character";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
-
+import { TextButton } from "@/components/text_button";
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
 import { SheetField } from "@/models/items/sheet_field";
+import { BackButton } from "@/components/back_button";
+import { TipoValor } from "@/models/tipo_valor";
+import { Color } from "@/models/color";
+import { ItemView } from "@/components/item_view";
+import { Hash, PencilLine } from "lucide-react";
 
 export default async function SystemSheetPage({
   params,
@@ -21,33 +24,33 @@ export default async function SystemSheetPage({
   }
 
   const sheetFieldList: SheetField[] = await Get(
-    "/sistemas-rpg/" + id + "/campos-ficha",
+    `/sistemas-rpg/${id}/campos-ficha`,
     token,
   );
 
   return (
     <MyMenu>
-      <MyButton action={"/systems/" + id} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action={`/systems/${id}`} />
 
-      <MyButton
-        action={"/systems/" + id + "/sheet/add_field"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
+      <TextButton
+        action={`/systems/${id}/sheet/add_field`}
+        color={Color.ACTION}
       >
         Adicionar Campo
-      </MyButton>
-      <h2>Campos da ficha</h2>
-      <hr />
-      {sheetFieldList.map((value) => (
-        <div key={value.id}>{value.nome}</div>
+      </TextButton>
+      {sheetFieldList.map((sheetField) => (
+        <ItemView
+          key={sheetField.id}
+          title={sheetField.nome}
+          icon={
+            sheetField.tipoValor === TipoValor.INT ? (
+              <Hash color={Color.PRIMARY} size={30} />
+            ) : (
+              <PencilLine color={Color.PRIMARY} size={30} />
+            )
+          }
+        />
       ))}
-      <MyButton
-        action={"/systems/" + id + "/sheet/create_character"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
-      >
-        Criar Personagem
-      </MyButton>
     </MyMenu>
   );
 }

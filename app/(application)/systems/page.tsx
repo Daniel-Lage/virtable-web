@@ -1,10 +1,13 @@
 import { System } from "@/models/items/system";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
+import { Color } from "@/models/color";
 
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
+import { Earth } from "lucide-react";
+import { ItemView } from "@/components/item_view";
 
 export default async function SystemListPage() {
   const cookieStore = await cookies();
@@ -14,25 +17,21 @@ export default async function SystemListPage() {
     redirect("/login");
   }
 
-  const system: System[] = await Get("/sistemas-rpg", token);
+  const systemList: System[] = await Get("/sistemas-rpg", token);
 
   return (
     <MyMenu>
-      <MyButton action={"/home"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <TextButton action="/systems/create" color={Color.ACTION}>
+        Criar Sistema RPG
+      </TextButton>
 
-      <MyButton
-        action={"/systems/create"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
-      >
-        Criar
-      </MyButton>
-
-      {system.map((value) => (
-        <MyButton key={value.id} action={"/systems/" + value.id}>
-          <div>{value.nome}</div>
-        </MyButton>
+      {systemList.map((system) => (
+        <TextButton key={system.id} action={`/systems/${system.id}`}>
+          <ItemView
+            title={system.nome}
+            icon={<Earth color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

@@ -1,11 +1,9 @@
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
 import { MyMenu } from "@/components/my_menu";
-import { System } from "@/models/items/system";
-import { Delete } from "@/server/delete";
-import { Get } from "@/server/get";
 import { cookies } from "next/headers";
 
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
 
 export default async function SystemPage({
   params,
@@ -22,11 +20,12 @@ export default async function SystemPage({
 
   return (
     <MyMenu>
-      <MyButton action={"/systems"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
-      <MyButton action={"/systems/" + id + "/sheet"}>Ficha</MyButton>
-      <MyButton action={"/systems/" + id + "/dice"}>Dados</MyButton>
+      <BackButton action="/systems" />
+
+      <TextButton action={`/systems/${id}/campaigns`}>Campanhas</TextButton>
+      <TextButton action={`/systems/${id}/characters`}>Personagens</TextButton>
+      <TextButton action={`/systems/${id}/sheet`}>Ficha</TextButton>
+      <TextButton action={`/systems/${id}/dice`}>Dados</TextButton>
     </MyMenu>
   );
 }

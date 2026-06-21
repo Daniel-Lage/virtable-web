@@ -1,4 +1,4 @@
 export interface Item {
-  nome: string;
-  id: number;
+  nome?: string;
+  id: number | string;
 }

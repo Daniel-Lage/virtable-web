@@ -1,11 +1,14 @@
-import { Character } from "@/models/items/character";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
+import { Color } from "@/models/color";
 
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
 import { Dice } from "@/models/items/dice";
+import { BackButton } from "@/components/back_button";
+import { ItemView } from "@/components/item_view";
+import { Dice6 } from "lucide-react";
 
 export default async function SystemDiceListPage({
   params,
@@ -20,16 +23,24 @@ export default async function SystemDiceListPage({
     redirect("/login");
   }
 
-  const diceList: Dice[] = await Get("/sistemas-rpg/" + id + "/dados", token);
+  const diceList: Dice[] = await Get(`/sistemas-rpg/${id}/dados`, token);
 
   return (
     <MyMenu>
-      <MyButton action={"/characters/create"}>Criar</MyButton>
+      <BackButton action={`/systems/${id}`} />
 
-      {diceList.map((value) => (
-        <MyButton key={value.id} action={"/characters/" + value.id}>
-          <div>{value.nome}</div>
-        </MyButton>
+      <TextButton action={`/systems/${id}/dice/create`} color={Color.ACTION}>
+        Criar Dado
+      </TextButton>
+
+      {diceList.map((dice) => (
+        <TextButton key={dice.id} action={`/dice/${dice.id}`}>
+          <ItemView
+            title={dice.nome}
+            subtitle={dice.sistemaRPG.nome}
+            icon={<Dice6 color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

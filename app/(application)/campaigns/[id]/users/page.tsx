@@ -1,10 +1,14 @@
 import { CampaignUser } from "@/models/relations/campaign_user";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
+import { Color } from "@/models/color";
 
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
+import { BackButton } from "@/components/back_button";
+import { ItemView } from "@/components/item_view";
+import { UserRound } from "lucide-react";
 
 export default async function CampaignUserListPage({
   params,
@@ -19,27 +23,29 @@ export default async function CampaignUserListPage({
     redirect("/login");
   }
 
-  const user: CampaignUser[] = await Get(
-    "/campanhas/" + id + "/usuarios",
+  const userList: CampaignUser[] = await Get(
+    `/campanhas/${id}/usuarios`,
     token,
   );
 
   return (
     <MyMenu>
-      <MyButton action={"/campaigns/" + id} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
-      <MyButton
-        action={"/campaigns/" + id + "/users/create"}
-        className="border-green-500 text-green-500 hover:bg-green-950"
+      <BackButton action={`/campaigns/${id}`} />
+
+      <TextButton
+        action={`/campaigns/${id}/users/add_member`}
+        color={Color.ACTION}
       >
         Adicionar Membro
-      </MyButton>
+      </TextButton>
 
-      {user?.map((value) => (
-        <MyButton key={value.id} action={"/users/" + value.usuario.id}>
-          <div>{value.usuario.nome}</div>
-        </MyButton>
+      {userList?.map((user) => (
+        <TextButton key={user.id} action={`/campaigns/${user.usuario.id}`}>
+          <ItemView
+            title={user.usuario.nome}
+            icon={<UserRound color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

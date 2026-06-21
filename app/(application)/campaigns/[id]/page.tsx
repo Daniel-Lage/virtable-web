@@ -1,10 +1,8 @@
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
 import { MyMenu } from "@/components/my_menu";
-import { Campaign } from "@/models/items/campaign";
-import { Delete } from "@/server/delete";
-import { Get } from "@/server/get";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
 
 export default async function CampaignPage({
   params,
@@ -19,18 +17,14 @@ export default async function CampaignPage({
     redirect("/login");
   }
 
-  const campaign: Campaign = await Get("/campanhas/" + id, token);
-
   return (
     <MyMenu>
-      <MyButton action={"/campaigns"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action="/campaigns" />
 
-      <MyButton action={"/campaigns/" + id + "/characters"}>
+      <TextButton action={`/campaigns/${id}/characters`}>
         Personagens
-      </MyButton>
-      <MyButton action={"/campaigns/" + id + "/users"}>Membros</MyButton>
+      </TextButton>
+      <TextButton action={`/campaigns/${id}/users`}>Membros</TextButton>
     </MyMenu>
   );
 }

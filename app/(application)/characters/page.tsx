@@ -1,10 +1,13 @@
 import { Character } from "@/models/items/character";
 import { Get } from "@/server/get";
 import { cookies } from "next/headers";
-import { MyButton } from "@/components/my_button";
+import { TextButton } from "@/components/text_button";
 
 import { redirect } from "next/navigation";
 import { MyMenu } from "@/components/my_menu";
+import { ItemView } from "@/components/item_view";
+import { ChessKnight } from "lucide-react";
+import { Color } from "@/models/color";
 
 export default async function CharacterListPage() {
   const cookieStore = await cookies();
@@ -18,14 +21,14 @@ export default async function CharacterListPage() {
 
   return (
     <MyMenu>
-      <MyButton action={"/home"} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
-
-      {characterList.map((value) => (
-        <MyButton key={value.id} action={"/characters/" + value.id}>
-          <div>{value.nome}</div>
-        </MyButton>
+      {characterList.map((character) => (
+        <TextButton key={character.id} action={`/characters/${character.id}`}>
+          <ItemView
+            title={character.nome}
+            subtitle={character.criador.nome}
+            icon={<ChessKnight color={Color.PRIMARY} size={30} />}
+          />
+        </TextButton>
       ))}
     </MyMenu>
   );

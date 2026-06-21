@@ -1,4 +1,5 @@
-import { Field } from "../field";
+import { FormPlan } from "../form_plan";
+import { FormPlanBuilder } from "../form_plan_builder";
 import { Item } from "../item";
 
 export class System implements Item {
@@ -9,12 +10,16 @@ export class System implements Item {
     this.id = id;
     this.nome = nome;
   }
+}
 
-  static fields: Field[] = [["nome", "text"]];
-
-  static getPayload() {
+export class CreateSystem extends FormPlanBuilder {
+  async build(): Promise<FormPlan> {
     return {
-      nome: "",
+      payload: {
+        nome: null,
+      },
+      inputFields: new Map([["nome", { type: "text", placeholder: "Nome" }]]),
+      selectFields: new Map(),
     };
   }
 }

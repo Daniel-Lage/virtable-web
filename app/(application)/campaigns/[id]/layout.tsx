@@ -1,12 +1,12 @@
-import { MyButton } from "@/components/my_button";
-import { MyMenu } from "@/components/my_menu";
 import { Campaign } from "@/models/items/campaign";
 import { Delete } from "@/server/delete";
 import { Get } from "@/server/get";
-import { PencilLine, X } from "lucide-react";
+import { Map } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ReactNode } from "react";
+import { Header } from "@/components/header";
+import { Color } from "@/models/color";
 
 export default async function CampaignLayout({
   children,
@@ -23,30 +23,25 @@ export default async function CampaignLayout({
     redirect("/login");
   }
 
-  const campaign: Campaign = await Get("/campanhas/" + id, token);
+  const campaign: Campaign = await Get(`/campanhas/${id}`, token);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="w-screen flex justify-center font-black py-2 text-xl h-16 items-center gap-2">
-        {campaign.nome}
-        <MyButton action={"/campaigns/" + id + "/update"}>
-          <PencilLine />
-        </MyButton>
-        <MyButton
-          action={async () => {
-            "use server";
+    <>
+      <Header
+        title={campaign.nome}
+        subtitle={campaign.sistemaRPG.nome}
+        icon={<Map color={Color.PRIMARY} size={30} />}
+        updateAction={`/campaigns/${id}/update`}
+        deleteAction={async () => {
+          "use server";
 
-            await Delete("/campanhas/" + id, token);
+          await Delete(`/campanhas/${id}`, token);
 
-            redirect("/campaigns");
-          }}
-          className="border-red-500 text-red-500 hover:bg-red-950"
-        >
-          <X />
-        </MyButton>
-      </div>
+          redirect("/campaigns");
+        }}
+      />
 
       {children}
-    </div>
+    </>
   );
 }

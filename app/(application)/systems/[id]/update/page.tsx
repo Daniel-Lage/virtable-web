@@ -1,11 +1,10 @@
-import { MyButton } from "@/components/my_button";
 import { MyForm } from "@/components/my_form";
 import { MyMenu } from "@/components/my_menu";
-import { System } from "@/models/items/system";
-import { User } from "@/models/items/user";
+import { CreateSystem } from "@/models/items/system";
 import { Put } from "@/server/put";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { BackButton } from "@/components/back_button";
 
 export default async function UpdateSystemPage({
   params,
@@ -22,26 +21,18 @@ export default async function UpdateSystemPage({
 
   return (
     <MyMenu>
-      <MyButton action={"/systems/" + id} className="absolute top-20 left-4">
-        Voltar
-      </MyButton>
+      <BackButton action={`/systems/${id}`} />
 
       <MyForm
         title="Atualizar"
-        action={async (formData) => {
+        action={async (payload) => {
           "use server";
 
-          const payload = System.getPayload();
+          await Put(`/sistemas-rpg/${id}`, JSON.stringify(payload), token);
 
-          formData.forEach((value, key) =>
-            Object.defineProperty(payload, key, { value }),
-          );
-
-          await Put("/sistemas-rpg/" + id, JSON.stringify(payload), token);
-
-          redirect("/systems/" + id);
+          redirect(`/systems/${id}`);
         }}
-        fields={System.fields}
+        plan={await new CreateSystem().build()}
       />
     </MyMenu>
   );

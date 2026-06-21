@@ -1,71 +1,83 @@
-import { Field } from "@/models/field";
-import { Item } from "@/models/item";
-import { MyButton } from "./my_button";
+"use client";
 
-export async function MyForm({
+import { FormPlan } from "@/models/form_plan";
+import { TextButton } from "./text_button";
+import { Color } from "@/models/color";
+
+export function MyForm({
   title,
   action,
-  fields,
-  tableMap,
-  enumMap,
+  plan,
 }: {
   title: string;
-  action: (formData: FormData) => void | Promise<void>;
-  fields: Field[];
-  tableMap?: Map<string, Item[]>;
-  enumMap?: Map<string, string[]>;
+  action: (payload: Record<string, unknown>) => Promise<void>;
+  plan: FormPlan;
 }) {
   return (
     <form
-      action={action}
-      className="flex flex-col border-gray-200 p-4 rounded-md border gap-2"
+      action={(formData) => {
+        const payload: Record<string, unknown> = { ...plan.payload };
+
+        formData.forEach((value, key) => {
+          if (typeof value !== "string") {
+            return;
+          }
+
+          // caso seja um campo de seleção de item, o valor é o id do item selecionado, e não o valor em si
+          const selectField = plan.selectFields.get(key);
+          if (selectField != null) {
+            if (selectField.length > 0) {
+              const firstOption = selectField[0];
+              if (typeof firstOption !== "string") {
+                payload[key] = { id: value };
+                return;
+              }
+            }
+          }
+
+          payload[key] = value;
+        });
+
+        void action(payload);
+      }}
+      className="border-#e5e7eb flex flex-col gap-2 rounded-md border p-4"
     >
-      {fields.map(([name, type]) => {
-        if (tableMap?.get(name) != null) {
-          return (
-            <select
-              key={name}
-              name={name}
-              className="border-gray-200 border rounded-md pr-2"
-            >
-              {tableMap.get(name)!.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nome}
-                </option>
-              ))}
-            </select>
-          );
-        }
+      {Array.from(plan.inputFields.entries()).map(([key, value]) => (
+        <input
+          required
+          key={key}
+          name={key}
+          type={value.type}
+          placeholder={
+            value.placeholder.charAt(0).toUpperCase() +
+            value.placeholder.slice(1)
+          }
+          className="border-#e5e7eb rounded-md border pl-2"
+        ></input>
+      ))}
 
-        if (enumMap?.get(name) != null) {
-          return (
-            <select
-              key={name}
-              name={name}
-              className="border-gray-200 border rounded-md pr-2"
-            >
-              {enumMap.get(name)!.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          );
-        }
+      {Array.from(plan.selectFields.entries()).map(([key, value]) => (
+        <select
+          required
+          key={key}
+          name={key}
+          className="border-#e5e7eb rounded-md border p-1"
+        >
+          {value.map((item) =>
+            typeof item === "string" ? (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ) : (
+              <option key={item.id} value={item.id}>
+                {item?.nome}
+              </option>
+            ),
+          )}
+        </select>
+      ))}
 
-        return (
-          <input
-            key={name}
-            name={name}
-            type={type}
-            placeholder={name}
-            className="border-gray-200 border rounded-md pl-2"
-          ></input>
-        );
-      })}
-      <MyButton className="border-green-500 text-green-500 hover:bg-green-950">
-        {title}
-      </MyButton>
+      <TextButton color={Color.ACTION}>{title}</TextButton>
     </form>
   );
 }

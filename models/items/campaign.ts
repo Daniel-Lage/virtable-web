@@ -1,14 +1,16 @@
-import { Field } from "../field";
 import { Item } from "../item";
 import { System } from "./system";
 import { User } from "./user";
+import { FormPlan } from "../form_plan";
+import { FormPlanBuilder } from "../form_plan_builder";
 
 export class Campaign implements Item {
   id: number;
   nome: string;
   conteudo: string;
+
   sistemaRPG: System;
-  mestre: User;
+  mestre: User; // definido pelo token
 
   constructor(
     id: number,
@@ -23,17 +25,22 @@ export class Campaign implements Item {
     this.sistemaRPG = sistemaRPG;
     this.mestre = mestre;
   }
+}
 
-  static fields: Field[] = [
-    ["sistemaRPG", "select:/sistemas-rpg"],
-    ["nome", "text"],
-  ];
+export class CreateCampaign extends FormPlanBuilder {
+  async build(): Promise<FormPlan> {
+    await this.makeSelectField("sistemaRPG", "/sistemas-rpg");
 
-  static getPayload() {
     return {
-      sistemaRPG: { id: 0 },
-      nome: "",
-      conteudo: "",
+      payload: {
+        sistemaRPG: this.except.get("sistemaRPG"),
+        nome: null,
+        conteudo: "", // vazio por padrão, será preenchido pelo mestre depois da criação
+      },
+      inputFields: new Map([
+        ["nome", { type: "text", placeholder: "Nome da campanha" }],
+      ]),
+      selectFields: this.selectFields,
     };
   }
 }
